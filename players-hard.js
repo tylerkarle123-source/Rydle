@@ -1,6 +1,6 @@
 // Rydle Hard canonical mini/one-day appearance database.
 // Full-length appearances are imported from window.STC_PLAYERS (players.js).
-const STC_EVENT_ORDER = ['1','2','3','3.5','4','4.5','5','6','6.5','7','7.5','8','8.25','8.5','8.75'];
+const STC_EVENT_ORDER = ['1','2','3','3.5','4','4.5','5','6','6.5','7','7.5','8','8.25','8.5','8.75','9'];
 
 const STC_MINI_RAW = {
 '3.5':[

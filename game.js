@@ -16,9 +16,14 @@ function hash(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCod
 function mulberry32(a){return()=>{let t=a+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
 function shuffledPool(items,seed){const a=[...items],r=mulberry32(hash(seed));for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 // Do not change this Classic seed: it preserves the already-published Daily sequence.
-const classicShuffled=shuffledPool(CLASSIC,'STCdle-S1-S8-v1');
-const hardShuffled=shuffledPool(HARD,'Rydle-Hard-AllEvents-v1');
-function dailyAnswer(){const n=Math.max(1,puzzleNumber()), a=isHard()?hardShuffled:classicShuffled;return a[(n-1)%a.length]}
+const classicShuffled=shuffledPool(CLASSIC.filter(p=>p.season<9),'STCdle-S1-S8-v1');
+const hardShuffled=shuffledPool(HARD.filter(p=>p.season<9),'Rydle-Hard-AllEvents-v1');
+// Preserve the old schedule through December 2, including the current puzzle.
+const EXPANSION_DATE='2026-12-03';
+const classicExpanded=shuffledPool(CLASSIC,'Rydle-Classic-S9-v2');
+const hardExpanded=shuffledPool(HARD,'Rydle-Hard-S9-v2');
+function calendarDays(a,b){return Math.round((Date.parse(a+'T00:00:00Z')-Date.parse(b+'T00:00:00Z'))/DAY)}
+function dailyAnswer(){const today=dateKey();if(today<EXPANSION_DATE){const n=Math.max(1,puzzleNumber()),a=isHard()?hardShuffled:classicShuffled;return a[(n-1)%a.length]}const a=isHard()?hardExpanded:classicExpanded;return a[calendarDays(today,EXPANSION_DATE)%a.length]}
 function stateKey(){return isHard()?`rydle_hard_daily_${dateKey()}`:`stcdle_daily_${dateKey()}`}
 function loadDaily(){answer=dailyAnswer();const P=pool(),s=JSON.parse(localStorage.getItem(stateKey())||'null');guesses=s?.guesses?.map(id=>P.find(p=>p.id===id)).filter(Boolean)||[];finished=!!s?.finished}
 function saveDaily(){localStorage.setItem(stateKey(),JSON.stringify({guesses:guesses.map(g=>g.id),finished}))}
